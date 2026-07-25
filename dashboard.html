@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <div class="dashboard">
+
+        <div class="welcome-card">
+            <p>Welcome,</p>
+            <p id="userName">Surjo</p>
+        </div>
+
+        <div class="top-nav">
+            <a href="dashboard.html" class="nav-link active">HOME</a>
+            <a href="diet.html" class="nav-link">DIET</a>
+            <a href="profile2.html" class="nav-link">PROFILE</a>
+        </div>
+
+        <div class="how-it-works">
+            <h2>How We Work</h2>
+            <div class="work-step">
+                <div class="step-number">1</div>
+                <div>
+                    <p>Create Your Profile</p>
+                    <p>Enter your age, height, weight and fitness goal.</p>
+                </div>
+            </div>
+            <div class="work-step">
+                <div class="step-number">2</div>
+                <div>
+                    <p>Generate AI Diet</p>
+                    <p>Get personalized diet plans based on your workout and goals.</p>
+                </div>
+            </div>
+            <div class="work-step">
+                <div class="step-number">3</div>
+                <div>
+                    <p>Scan Your Food</p>
+                    <p>Use AI Food Scanner to analyze calories and nutrition.</p>
+                </div>
+            </div>
+            <div class="work-step">
+                <div class="step-number">4</div>
+                <div>
+                    <p>Track Your Progress</p>
+                    <p>Improve consistency and achieve your fitness goals faster.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content-layout" style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap;">
+            
+            <div class="left-side-card" style="flex: 1; min-width: 300px;">
+                <h2>Weight Range</h2>
+                <p class="range-subtitle" id="heightSubtitle">Based on your height (175 cm)</p>
+
+                <div class="current-weight-box">
+                    <span>Current Weight</span>
+                    <h3 id="currentWeightTop">68 kg</h3>
+                </div>
+
+                <div class="weight-slider">
+                    <div class="slider-line"></div>
+                    <div class="slider-fill"></div>
+                    <div class="slider-dot"></div>
+                </div>
+
+                <div class="weight-labels">
+                    <span id="minWeightLabel">56.7 kg</span>
+                    <span id="maxWeightLabel">76.3 kg</span>
+                </div>
+
+                <div class="range-info">
+                    <div class="info-item">
+                        <span>Minimum</span>
+                        <h4 id="minWeightBottom">56.7 kg</h4>
+                    </div>
+                    <div class="info-item">
+                        <span>Current</span>
+                        <h4 id="currentWeightBottom">68 kg</h4>
+                    </div>
+                    <div class="info-item">
+                        <span>Maximum</span>
+                        <h4 id="maxWeightBottom">76.3 kg</h4>
+                    </div>
+                </div>
+
+                <div class="status-card">
+                    <h3 id="weightStatusTitle">Healthy Range ✅</h3>
+                    <p id="weightStatusDesc">You are currently within your recommended weight range.</p>
+                </div>
+            </div>
+
+            <div class="profile-card-dashboard" style="flex: 1; min-width: 300px;">
+                <div class="card-header">
+                    <h2>Profile Summary</h2>
+                    <span class="profile-badge">Active</span>
+                </div>
+
+                <div class="profile-grid">
+                    <div class="profile-item">
+                        <span class="label">Age</span>
+                        <h3 id="userAge">22</h3>
+                    </div>
+                    <div class="profile-item">
+                        <span class="label">Height</span>
+                        <h3 id="userHeight">175 cm</h3>
+                    </div>
+                    <div class="profile-item">
+                        <span class="label">Weight</span>
+                        <h3 id="userWeight">68 kg</h3>
+                    </div>
+                    <div class="profile-item">
+                        <span class="label">Goal</span>
+                        <h3 id="userGoal">Muscle Gain</h3>
+                    </div>
+                </div>
+
+                <div class="bmi-card">
+                    <h2>Your BMI</h2>
+                    <div id="bmiValue" class="bmi-value">22.2</div>
+                    <div id="bmiStatus" class="bmi-status">Healthy Weight</div>
+                </div>
+
+                <div class="bmi-insight-card">
+                    <h2>BMI Insights</h2>
+                    <div id="bmiInsights"></div>
+                </div>
+            </div>
+
+        </div> </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyCxQwy9tpijTtzglC9sad53gdppSDAut4E",
+        authDomain: "makemyfit-c0dbb.firebaseapp.com",
+        projectId: "makemyfit-c0dbb",
+        storageBucket: "makemyfit-c0dbb.firebasestorage.app",
+        messagingSenderId: "68506354768",
+        appId: "1:68506354768:web:2c22fbf2037d1cb537fd55"
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      auth.onAuthStateChanged((user) => {
+          if (!user) {
+              window.location.href = "index.html";
+          } else {
+              fetchUserProfile(user.uid);
+          }
+      });
+
+      function fetchUserProfile(uid) {
+          db.collection("users").doc(uid).get().then((doc) => {
+              if (doc.exists) {
+                  const data = doc.data();
+                  
+                  document.getElementById("userName").innerText = data.name;
+                  document.getElementById("userAge").innerText = data.age;
+                  document.getElementById("userHeight").innerText = data.height + " cm";
+                  document.getElementById("userWeight").innerText = data.weight + " kg";
+                  document.getElementById("userGoal").innerText = data.goal;
+
+                  document.getElementById("heightSubtitle").innerText = `Based on your height (${data.height} cm)`;
+                  document.getElementById("currentWeightTop").innerText = data.weight + " kg";
+                  document.getElementById("currentWeightBottom").innerText = data.weight + " kg";
+
+                  calculateMetrics(data.height, data.weight);
+              } else {
+                  window.location.href = "profile.html";
+              }
+          }).catch((error) => {
+              console.error("Error fetching data:", error);
+          });
+      }
+
+      function calculateMetrics(height, weight) {
+          let bmi = weight / ((height / 100) * (height / 100));
+          bmi = parseFloat(bmi.toFixed(1));
+          
+          document.getElementById("bmiValue").innerText = bmi;
+
+          let minWeight = (18.5 * ((height / 100) * (height / 100))).toFixed(1);
+          let maxWeight = (24.9 * ((height / 100) * (height / 100))).toFixed(1);
+
+          document.getElementById("minWeightLabel").innerText = minWeight + " kg";
+          document.getElementById("maxWeightLabel").innerText = maxWeight + " kg";
+          document.getElementById("minWeightBottom").innerText = minWeight + " kg";
+          document.getElementById("maxWeightBottom").innerText = maxWeight + " kg";
+
+          const bmiInsights = document.getElementById("bmiInsights");
+          const bmiStatus = document.getElementById("bmiStatus");
+          const weightStatusTitle = document.getElementById("weightStatusTitle");
+          const weightStatusDesc = document.getElementById("weightStatusDesc");
+
+          if (bmi < 18.5) {
+              bmiStatus.innerText = "Underweight";
+              weightStatusTitle.innerText = "Below Healthy Range ⚠️";
+              weightStatusDesc.innerText = "You are currently below your recommended target weight.";
+              
+              bmiInsights.innerHTML = `
+                <p>Your BMI is below the healthy range. You may benefit from increasing calorie and protein intake.</p>
+                <h4>What You Should Do</h4>
+                <ul>
+                    <li>Increase calorie intake gradually.</li>
+                    <li>Eat protein in every meal.</li>
+                    <li>Perform strength training.</li>
+                </ul>
+              `;
+          } else if (bmi < 25) {
+              bmiStatus.innerText = "Healthy Weight";
+              weightStatusTitle.innerText = "Healthy Range ✅";
+              weightStatusDesc.innerText = "You are currently within your recommended weight range.";
+
+              bmiInsights.innerHTML = `
+                <p>Your BMI falls within the healthy range. This indicates a balanced body weight relative to your height.</p>
+                <h4>How To Maintain It</h4>
+                <ul>
+                    <li>Continue your current eating habits.</li>
+                    <li>Exercise 4-5 times per week.</li>
+                    <li>Drink 3-4 litres of water daily.</li>
+                </ul>
+              `;
+          } else if (bmi < 30) {
+              bmiStatus.innerText = "Overweight";
+              weightStatusTitle.innerText = "Above Healthy Range ⚠️";
+              weightStatusDesc.innerText = "Gradual fat loss can improve your overall health and fitness.";
+
+              bmiInsights.innerHTML = `
+                <p>Your BMI is above the healthy range. Fat loss strategy can improve stamina.</p>
+                <h4>What You Should Do</h4>
+                <ul>
+                    <li>Create a subtle calorie deficit.</li>
+                    <li>Increase daily structural activity/walking.</li>
+                </ul>
+              `;
+          } else {
+              bmiStatus.innerText = "Obese";
+              weightStatusTitle.innerText = "Obese Range 🚨";
+              weightStatusDesc.innerText = "We suggest focusing on healthy weight reduction for better heart health.";
+
+              bmiInsights.innerHTML = `
+                <p>Your BMI is significantly above the healthy range.</p>
+                <h4>Priority Actions</h4>
+                <ul>
+                    <li>Follow a structured calorie-deficit diet.</li>
+                    <li>Eliminate deep fried & sugary processings.</li>
+                </ul>
+              `;
+          }
+      }
+    </script>
+</body>
+</html>

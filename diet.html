@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diet & Scanner Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* ====================================================================
+           🎨 GLOBAL BODY & BACKGROUND COLOR MATCHING (Sides Fix)
+           ==================================================================== */
+        body {
+            background-color: #0d0d0d !important;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        /* 🔄 NAVIGATION THEME BLENDING & ALIGNMENT */
+        .top-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            background: #0d0d0d !important;
+            padding: 25px 0 10px 0;
+            width: 100%;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.6) !important;
+            text-decoration: none !important;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: #fff !important;
+            opacity: 1 !important;
+        }
+
+        /* 📋 DIET DASHBOARD INTERFACE LAYOUT */
+        .diet-page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 20px 120px 20px;
+            text-align: center;
+            background-color: #0d0d0d;
+        }
+
+        .diet-page h1 {
+            color: #fff;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        .diet-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .diet-card h2 {
+            color: #fff;
+            font-size: 1.3rem;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .diet-options {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .diet-btn {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .diet-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .diet-btn.active {
+            background-color: #38bdf8 !important;
+            color: #fff !important;
+            border-color: #38bdf8;
+        }
+
+        .generate-btn {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 14px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .generate-btn:hover {
+            background: #e4e4e7;
+        }
+
+        .meal-box {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            color: #fff;
+            text-align: left;
+            line-height: 1.7;
+        }
+
+        #hiddenFileInput { display: none; }
+        
+        /* CAMERA ENGINE MODALS */
+        .camera-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 2000; justify-content: center; align-items: center; flex-direction: column; }
+        .camera-box { width: 90%; max-width: 450px; background: #111; padding: 20px; border-radius: 16px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+        video { width: 100%; border-radius: 12px; background: #000; }
+        .cam-controls { margin-top: 15px; display: flex; justify-content: center; gap: 10px; }
+        .c-btn { padding: 10px 22px; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        #captureBtn { background: #22c55e; color: #fff; }
+        #closeCamBtn { background: #ef4444; color: #fff; }
+
+        /* ====================================================================
+           🚀 FUTURISTIC DOCK SCANNER MENU & SMOOTH PULSE LOADER
+           ==================================================================== */
+        
+        /* Glassmorphism Floating Dock Trigger */
+        #scanFoodBtn {
+            background: linear-gradient(135deg, #22c55e, #10b981) !important;
+            color: #fff !important;
+            width: 60px !important;
+            height: 60px !important;
+            border-radius: 50% !important;
+            border: none !important;
+            font-size: 24px !important;
+            cursor: pointer !important;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.3) !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #scanFoodBtn:hover {
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.7) !important;
+        }
+
+        /* Cyber Glass Options Menu */
+        #scannerMenu {
+            background: rgba(15, 15, 20, 0.75) !important;
+            backdrop-filter: blur(12px) -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            padding: 12px !important;
+            border-radius: 20px !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 30px rgba(56, 189, 248, 0.1) !important;
+            animation: slideUpDock 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideUpDock {
+            from { opacity: 0; transform: translateY(15px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Minimal Tech Utility Buttons */
+        #pickCameraBtn, #pickGalleryBtn {
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            padding: 12px 20px !important;
+            border-radius: 14px !important;
+            font-weight: 600 !important;
+            font-size: 14px !important;
+            letter-spacing: 0.5px;
+            cursor: pointer !important;
+            transition: all 0.25s ease !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 140px;
+        }
+
+        #pickCameraBtn {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(56, 189, 248, 0.05)) !important;
+            color: #38bdf8 !important;
+        }
+
+        #pickCameraBtn:hover {
+            background: #38bdf8 !important;
+            color: #000 !important;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+            transform: translateY(-2px);
+        }
+
+        #pickGalleryBtn {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(168, 85, 247, 0.05)) !important;
+            color: #a855f7 !important;
+        }
+
+        #pickGalleryBtn:hover {
+            background: #a855f7 !important;
+            color: #000 !important;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Fullscreen Matrix Fluid Loader Overlay */
+        .futuristic-loader-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(7, 7, 10, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cyber-ring {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: #38bdf8;
+            border-bottom-color: #22c55e;
+            animation: cyberSpin 1.5s linear infinite;
+            position: relative;
+        }
+
+        .cyber-ring::after {
+            content: '';
+            position: absolute;
+            top: 6px; left: 6px; right: 6px; bottom: 6px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-left-color: #a855f7;
+            animation: cyberSpinReverse 1s linear infinite;
+        }
+
+        .loader-glow-text {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-top: 25px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+            animation: pulseText 1.8s ease-in-out infinite;
+        }
+
+        @keyframes cyberSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes cyberSpinReverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.5; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <a href="dashboard.html" class="nav-link">HOME</a>
+    <a href="diet.html" class="nav-link active">DIET</a>
+    <a href="profile2.html" class="nav-link">PROFILE</a>
+</div>
+
+<div class="diet-page">
+    <h1>Diet & Scanner Platform</h1>
+    
+    <div class="diet-card">
+        <h2>Diet Type</h2>
+        <div class="diet-options">
+            <button class="diet-btn" data-type="type" data-value="Pre Workout">Pre Workout</button>
+            <button class="diet-btn" data-type="type" data-value="Post Workout">Post Workout</button>
+            <button class="diet-btn" data-type="type" data-value="Full Day Diet">Full Day Diet</button>
+        </div>
+    </div>
+
+    <div class="diet-card">
+        <h2>Today's Workout</h2>
+        <div class="diet-options">
+            <button class="diet-btn" data-type="workout" data-value="Chest">Chest</button>
+            <button class="diet-btn" data-type="workout" data-value="Back">Back</button>
+            <button class="diet-btn" data-type="workout" data-value="Legs">Biceps</button>
+            <button class="diet-btn" data-type="workout" data-value="Rest Day">Shoulders</button>
+            <button class="diet-btn" data-type="workout" data-value="Rest Day">Legs</button>
+            <button class="diet-btn" data-type="workout" data-value="Rest Day">Triceps</button>
+            <button class="diet-btn" data-type="workout" data-value="Rest Day">Abs</button>
+            <button class="diet-btn" data-type="workout" data-value="Rest Day">Arms</button>
+            <button class="diet-btn" data-type="workout" data-value="Rest Day">Rest Day</button>
+        </div>
+    </div>
+
+    <div class="diet-card">
+        <h2>Workout Time</h2>
+        <div class="diet-options">
+            <button class="diet-btn" data-type="time" data-value="Morning">Morning</button>
+            <button class="diet-btn" data-type="time" data-value="Evening">Evening</button>
+        </div>
+    </div>
+
+    <button class="generate-btn" id="generateDietBtn">Generate Diet</button>
+
+    <div id="dietResultContainer" style="display: none; margin-top: 25px;">
+        <h2 id="resultHeading" style="color:#fff; text-align: left;">Result</h2>
+        <div id="dietOutputBody"></div>
+    </div>
+</div>
+
+<input type="file" id="hiddenFileInput" accept="image/*">
+
+<div class="camera-modal" id="cameraModal">
+    <div class="camera-box">
+        <video id="webcamVideo" autoplay playsinline></video>
+        <div class="cam-controls">
+            <button class="c-btn" id="captureBtn">Capture</button>
+            <button class="c-btn" id="closeCamBtn">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div style="position: fixed; bottom: 40px; right: 20px; z-index: 1000; display:flex; flex-direction:column; gap:14px; align-items: flex-end;">
+    <div id="scannerMenu" style="display: none; flex-direction: column; gap: 10px;">
+        <button id="pickCameraBtn"><i class="fa-solid fa-camera"></i> Camera</button>
+        <button id="pickGalleryBtn"><i class="fa-solid fa-image"></i> Gallery</button>
+    </div>
+    <button id="scanFoodBtn"><i class="fa-solid fa-qrcode"></i></button>
+</div>
+
+<div id="dietLoader" class="futuristic-loader-overlay" style="display: none;">
+    <div class="cyber-ring"></div>
+    <div id="loaderText" class="loader-glow-text">Initializing AI Intelligence...</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<script>
+    const BACKEND_URL = "https://make-my-fit-3.onrender.com";
+
+    if (!firebase.apps.length) {
+        firebase.initializeApp({
+            apiKey: "AIzaSyCxQwy9tpijTtzglC9sad53gdppSDAut4E",
+            authDomain: "makemyfit-c0dbb.firebaseapp.com",
+            projectId: "makemyfit-c0dbb",
+            storageBucket: "makemyfit-c0dbb.firebasestorage.app",
+            messagingSenderId: "68506354768",
+            appId: "1:68506354768:web:2c22fbf2037d1cb537fd55"
+        });
+    }
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let selectedType = "", selectedWorkout = "", selectedTime = "", localStream = null;
+    let userProfileData = null;
+
+    auth.onAuthStateChanged((user) => {
+        if (!user) {
+            window.location.href = "index.html";
+        } else {
+            db.collection("users").doc(user.uid).get().then((doc) => {
+                if(doc.exists) {
+                    userProfileData = doc.data();
+                }
+            });
+        }
+    });
+
+    document.querySelectorAll(".diet-btn").forEach(b => {
+        b.addEventListener("click", (e) => {
+            e.target.parentElement.querySelectorAll(".diet-btn").forEach(s => s.classList.remove("active"));
+            e.target.classList.add("active");
+            if(b.dataset.type === "type") selectedType = b.dataset.value;
+            if(b.dataset.type === "workout") selectedWorkout = b.dataset.value;
+            if(b.dataset.type === "time") selectedTime = b.dataset.value;
+        });
+    });
+
+    // DIET GENERATION ACTION
+    document.getElementById("generateDietBtn").addEventListener("click", async () => {
+        if (!selectedType || !selectedWorkout || !selectedTime) {
+            alert("Selection Missing! Please select options from all sections.");
+            return;
+        }
+
+        const loader = document.getElementById("dietLoader");
+        const container = document.getElementById("dietResultContainer");
+        const body = document.getElementById("dietOutputBody");
+
+        document.getElementById("loaderText").innerText = "Generating Diet Plan...";
+        container.style.display = "none";
+        loader.style.display = "flex";
+
+        const payload = {
+            age: userProfileData?.age ? parseInt(userProfileData.age) : 22,
+            weight: userProfileData?.weight ? parseFloat(userProfileData.weight) : 72,
+            height: userProfileData?.height ? parseFloat(userProfileData.height) : 176,
+            goal: userProfileData?.goal || "Muscle Gain",
+            food_preference: userProfileData?.foodPreference || "Non-Vegetarian",
+            workout_day: selectedWorkout,
+            available_foods: "Standard Indian Home Foods, Eggs, Oats, Rice, Dal, Chicken, Paneer",
+            diet_type: selectedType
+        };
+
+        try {
+            const r = await fetch(`${BACKEND_URL}/generate-diet`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const res = await r.json();
+            loader.style.display = "none";
+
+            if (res.success || res.diet_plan) {
+                document.getElementById("resultHeading").innerText = "Your Personalized Diet";
+                let targetText = res.diet_plan || res.analysis || JSON.stringify(res);
+                let cleaned = targetText.replace(/\n/g, "<br>").replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+                body.innerHTML = `<div class="meal-box">${cleaned}</div>`;
+                container.style.display = "block";
+            } else {
+                alert("Could not generate diet.");
+            }
+        } catch (error) {
+            alert("Server connection timed out.");
+            loader.style.display = "none";
+        }
+    });
+
+    // SCAN MACHINE CONTROLLERS
+    const scanFoodBtn = document.getElementById("scanFoodBtn");
+    const scannerMenu = document.getElementById("scannerMenu");
+    const pickCameraBtn = document.getElementById("pickCameraBtn");
+    const pickGalleryBtn = document.getElementById("pickGalleryBtn");
+    const hiddenFileInput = document.getElementById("hiddenFileInput");
+    const cameraModal = document.getElementById("cameraModal");
+    const webcamVideo = document.getElementById("webcamVideo");
+
+    scanFoodBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        scannerMenu.style.display = scannerMenu.style.display === "none" ? "flex" : "none";
+    });
+    document.addEventListener("click", () => scannerMenu.style.display = "none");
+    pickGalleryBtn.addEventListener("click", () => hiddenFileInput.click());
+
+    pickCameraBtn.addEventListener("click", async () => {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                webcamVideo.srcObject = localStream;
+                cameraModal.style.display = "flex";
+            } catch (err) { triggerFallback(); }
+        } else { triggerFallback(); }
+    });
+
+    function triggerFallback() {
+        const fallback = document.createElement("input");
+        fallback.type = "file"; fallback.accept = "image/*"; fallback.setAttribute("capture", "environment");
+        fallback.addEventListener("change", (e) => { if(e.target.files.length) processUpload(e.target.files[0]); });
+        fallback.click();
+    }
+
+    document.getElementById("closeCamBtn").addEventListener("click", () => {
+        if(localStream) localStream.getTracks().forEach(t => t.stop());
+        cameraModal.style.display = "none";
+    });
+
+    document.getElementById("captureBtn").addEventListener("click", () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = webcamVideo.videoWidth; canvas.height = webcamVideo.videoHeight;
+        canvas.getContext("2d").drawImage(webcamVideo, 0, 0);
+        canvas.toBlob((blob) => {
+            processUpload(new File([blob], "food.jpg", { type: "image/jpeg" }));
+            if(localStream) localStream.getTracks().forEach(t => t.stop());
+            cameraModal.style.display = "none";
+        }, "image/jpeg");
+    });
+
+    async function processUpload(file) {
+        if(!file) return;
+        const loader = document.getElementById("dietLoader");
+        const container = document.getElementById("dietResultContainer");
+        const body = document.getElementById("dietOutputBody");
+
+        document.getElementById("loaderText").innerText = "Analyzing Food Image...";
+        container.style.display = "none";
+        loader.style.display = "flex";
+
+        const formData = new FormData();
+        formData.append("file", file);
+        
+        const ageVal = userProfileData?.age ? parseInt(userProfileData.age) : 22;
+        const weightVal = userProfileData?.weight ? parseFloat(userProfileData.weight) : 72.0;
+        const heightVal = userProfileData?.height ? parseFloat(userProfileData.height) : 176.0;
+        const goalVal = userProfileData?.goal || "Muscle Gain";
+        const prefVal = userProfileData?.foodPreference || "Non-Vegetarian";
+
+        formData.append("age", ageVal);
+        formData.append("weight", weightVal);
+        formData.append("height", heightVal);
+        formData.append("goal", goalVal);
+        formData.append("preference", prefVal);
+
+        try {
+            const r = await fetch(`${BACKEND_URL}/scan-food`, { method: "POST", body: formData });
+            if (!r.ok) throw new Error(`Status: ${r.status}`);
+
+            const res = await r.json();
+            loader.style.display = "none";
+
+            if (res.success || res.analysis || res.diet_plan) {
+                document.getElementById("resultHeading").innerText = "🔍 Food Suitability Analysis";
+                let targetText = res.analysis || res.diet_plan || JSON.stringify(res);
+                let cleaned = targetText.replace(/\n/g, "<br>").replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+                body.innerHTML = `<div class="meal-box">${cleaned}</div>`;
+                container.style.display = "block";
+            } else {
+                alert("Could not parse analysis data.");
+            }
+        } catch (e) {
+            alert("Network routing error. Verify if backend is active at " + BACKEND_URL);
+            loader.style.display = "none";
+        }
+    }
+
+    hiddenFileInput.addEventListener("change", (e) => { if(e.target.files.length) processUpload(e.target.files[0]); });
+</script>
+</body>
+</html>

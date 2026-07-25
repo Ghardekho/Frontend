@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | MakeMyFit</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <div class="profile-dashboard">
+        <div class="profile-top">
+            <div class="profile-avatar">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <!-- Dynamic Name Header -->
+            <h1 id="profileHeaderName">Loading...</h1>
+            <span class="profile-badge">Active</span>
+        </div>
+
+        <div class="profile-section">
+            <h2>Personal Information</h2>
+            <div class="edit-grid">
+                <div class="edit-item">
+                    <label>Full Name</label>
+                    <input type="text" id="editName" class="edit-input">
+                </div>
+                <div class="edit-item">
+                    <label>Age</label>
+                    <input type="number" id="editAge" class="edit-input">
+                </div>
+                <div class="edit-item">
+                    <label>Height (cm)</label>
+                    <input type="number" id="editHeight" class="edit-input">
+                </div>
+                <div class="edit-item">
+                    <label>Weight (kg)</label>
+                    <input type="number" id="editWeight" class="edit-input">
+                </div>
+                <div class="edit-item">
+                    <label>Gender</label>
+                    <input type="text" id="editGender" class="edit-input locked" readonly>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <h2>Fitness Information</h2>
+            <div class="edit-grid">
+                <div class="edit-item">
+                    <label>Goal</label>
+                    <select id="editGoal" class="edit-input">
+                        <option value="Muscle Gain">Muscle Gain</option>
+                        <option value="Weight Loss">Weight Loss</option>
+                        <option value="Weight Gain">Weight Gain</option>
+                        <option value="Maintenance">Maintenance</option>
+                    </select>
+                </div>
+                <div class="edit-item">
+                    <label>Food Preference</label>
+                    <select id="editFood" class="edit-input">
+                        <option value="Vegetarian">Vegetarian</option>
+                        <option value="Non-Vegetarian">Non-Vegetarian</option>
+                    </select>
+                </div>
+                <div class="edit-item">
+                    <label>Allergies</label>
+                    <input type="text" id="editAllergy" placeholder="Enter allergy details" class="edit-input">
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <h2>BMI Status</h2>
+            <div class="bmi-display">
+                <!-- Dynamic BMI Display -->
+                <h1 id="profileBmiValue">--</h1>
+                <span id="profileBmiStatus">Calculating...</span>
+            </div>
+        </div>
+
+        <!-- Update Button with Space Gap below it -->
+        <button class="save-profile-btn" id="saveChangesBtn" style="margin-bottom: 35px; width: 100%; display: block;">Save Changes</button>
+
+        <!-- Settings Section with Explicit White Colors Fix -->
+        <div class="profile-section">
+            <h2>Settings & Support</h2>
+            <div class="legal-links" style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+                <a href="privacy-policy.html" class="legal-btn" style="display: flex; align-items: center; gap: 15px; color: #ffffff !important; text-decoration: none; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px;">
+                    <i class="fa-solid fa-shield-halved" style="color: #38bdf8; font-size: 18px;"></i>
+                    <span style="color: #ffffff !important; font-size: 15px;">Privacy Policy</span>
+                </a>
+                <a href="terms.html" class="legal-btn" style="display: flex; align-items: center; gap: 15px; color: #ffffff !important; text-decoration: none; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px;">
+                    <i class="fa-solid fa-file-contract" style="color: #38bdf8; font-size: 18px;"></i>
+                    <span style="color: #ffffff !important; font-size: 15px;">Terms & Conditions</span>
+                </a>
+                <a href="about.html" class="legal-btn" style="display: flex; align-items: center; gap: 15px; color: #ffffff !important; text-decoration: none; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px;">
+                    <i class="fa-solid fa-circle-info" style="color: #38bdf8; font-size: 18px;"></i>
+                    <span style="color: #ffffff !important; font-size: 15px;">About MakeMyFit</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- MAIN LOGOUT TRIGGER BUTTON -->
+        <div class="logout-section" style="margin-top: 25px;">
+            <button class="logout-btn" onclick="openLogoutModal()">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </div>
+
+        <!-- NAVIGATION BAR -->
+        <div class="top-nav">
+            <a href="dashboard.html" class="nav-link">HOME</a>
+            <a href="diet.html" class="nav-link">DIET</a>
+            <a href="profile2.html" class="nav-link active">PROFILE</a>
+        </div>
+    </div>
+
+    <!-- LOGOUT MODAL -->
+    <div class="logout-modal" id="logoutModal" style="display: none;">
+        <div class="logout-card">
+            <div class="logout-icon">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+            <h2>Logout</h2>
+            <p>Are you sure you want to logout from MakeMyFit?</p>
+            <div class="logout-actions">
+                <button class="cancel-btn" onclick="closeLogoutModal()">Cancel</button>
+                <button class="confirm-btn" id="confirmLogoutBtn">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCxQwy9tpijTtzglC9sad53gdppSDAut4E",
+            authDomain: "makemyfit-c0dbb.firebaseapp.com",
+            projectId: "makemyfit-c0dbb",
+            storageBucket: "makemyfit-c0dbb.firebasestorage.app",
+            messagingSenderId: "68506354768",
+            appId: "1:68506354768:web:2c22fbf2037d1cb537fd55"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Check Auth State
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
+                window.location.href = "index.html";
+            } else {
+                loadUserData(user.uid);
+            }
+        });
+
+        // 1. LOAD USER DATA FROM FIRESTORE
+        function loadUserData(uid) {
+            db.collection("users").doc(uid).get().then((doc) => {
+                if (doc.exists) {
+                    const data = doc.data();
+                    
+                    document.getElementById("profileHeaderName").innerText = data.name;
+                    document.getElementById("editName").value = data.name;
+                    document.getElementById("editAge").value = data.age;
+                    document.getElementById("editHeight").value = data.height;
+                    document.getElementById("editWeight").value = data.weight;
+                    document.getElementById("editGender").value = data.gender;
+                    document.getElementById("editAllergy").value = data.allergy || "";
+
+                    if(data.goal) document.getElementById("editGoal").value = data.goal;
+                    if(data.foodPreference) document.getElementById("editFood").value = data.foodPreference;
+
+                    // BMI dynamic calculation
+                    let bmi = data.weight / ((data.height / 100) * (data.height / 100));
+                    bmi = bmi.toFixed(1);
+                    document.getElementById("profileBmiValue").innerText = bmi;
+
+                    if(bmi < 18.5) document.getElementById("profileBmiStatus").innerText = "Underweight";
+                    else if(bmi < 25) document.getElementById("profileBmiStatus").innerText = "Healthy Range";
+                    else if(bmi < 30) document.getElementById("profileBmiStatus").innerText = "Overweight";
+                    else document.getElementById("profileBmiStatus").innerText = "Obese";
+
+                } else {
+                    window.location.href = "profile.html";
+                }
+            }).catch((error) => {
+                console.error("Error loading profile:", error);
+            });
+        }
+
+        // 2. UPDATE CHANGES BACK TO FIRESTORE
+        document.getElementById("saveChangesBtn").addEventListener("click", () => {
+            const user = auth.currentUser;
+            if (!user) return;
+
+            const name = document.getElementById("editName").value.trim();
+            const age = parseInt(document.getElementById("editAge").value);
+            const height = parseFloat(document.getElementById("editHeight").value);
+            const weight = parseFloat(document.getElementById("editWeight").value);
+            const goal = document.getElementById("editGoal").value;
+            const food = document.getElementById("editFood").value;
+            const allergy = document.getElementById("editAllergy").value.trim() || "None";
+
+            if (!name || !age || !height || !weight) {
+                alert("❌ Fields khali nahi chhod sakte bhai!");
+                return;
+            }
+
+            const saveBtn = document.getElementById("saveChangesBtn");
+            saveBtn.disabled = true;
+            saveBtn.innerText = "Updating...";
+
+            db.collection("users").doc(user.uid).update({
+                name: name,
+                age: age,
+                height: height,
+                weight: weight,
+                goal: goal,
+                foodPreference: food,
+                allergy: allergy
+            })
+            .then(() => {
+                alert("✅ Profile updated successfully!");
+                saveBtn.disabled = false;
+                saveBtn.innerText = "Save Changes";
+                loadUserData(user.uid);
+            })
+            .catch((error) => {
+                alert("❌ Update Failed: " + error.message);
+                saveBtn.disabled = false;
+                saveBtn.innerText = "Save Changes";
+            });
+        });
+
+        // Modal Controls
+        function openLogoutModal() {
+            document.getElementById("logoutModal").style.display = "flex";
+        }
+
+        function closeLogoutModal() {
+            document.getElementById("logoutModal").style.display = "none";
+        }
+
+        // Logout Logic
+        const confirmLogoutBtn = document.getElementById("confirmLogoutBtn");
+        if (confirmLogoutBtn) {
+            confirmLogoutBtn.addEventListener("click", () => {
+                auth.signOut()
+                    .then(() => {
+                        sessionStorage.setItem("justLoggedOut", "true");
+                        alert("👋 Account Successfully Logged Out!");
+                        window.location.href = "index.html"; 
+                    })
+                    .catch((error) => {
+                        alert("❌ Logout Failed: " + error.message);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

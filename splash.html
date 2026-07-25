@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    background:#050505;
+
+    width:100vw;
+    height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    overflow:hidden;
+
+    font-family:'Segoe UI', sans-serif;
+}
+
+/* Main Container */
+
+.splash-container{
+
+    text-align:center;
+}
+
+/* MakeMyFit Logo */
+
+.logo{
+
+    font-size:80px;
+
+    font-weight:800;
+
+    letter-spacing:-2px;
+
+    color:white;
+
+    animation: fadeLogo 2s forwards;
+
+    animation-delay:2s;
+}
+
+.logo .my{
+
+    color:#FF3B30;
+}
+
+/* Tagline */
+
+.tagline{
+
+    position:absolute;
+
+    top:50%;
+
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    color:white;
+
+    font-size:34px;
+
+    font-weight:600;
+
+    opacity:0;
+
+    text-align:center;
+
+    animation: fadeTagline 1s forwards;
+
+    animation-delay:2.5s;
+}
+
+.tagline .fitness{
+
+    color:#FF3B30;
+}
+
+/* Fade Out Logo */
+
+@keyframes fadeLogo{
+
+    0%{
+
+        opacity:1;
+        transform:scale(1);
+    }
+
+    100%{
+
+        opacity:0;
+        transform:scale(1.05);
+    }
+}
+
+/* Fade In Tagline */
+
+@keyframes fadeTagline{
+
+    from{
+
+        opacity:0;
+    }
+
+    to{
+
+        opacity:1;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="splash-container">
+
+    <h1 class="logo">
+
+        Make<span class="my">My</span>Fit
+
+    </h1>
+
+</div>
+
+<h2 class="tagline">
+
+    Your Personal Smarter &
+    <span class="fitness">Fitness</span>
+    Journey
+
+</h2>
+
+<script>
+
+setTimeout(() => {
+
+    window.location.href = "index.html";
+
+}, 4000);
+
+</script>
+
+</body>
+
+</html>

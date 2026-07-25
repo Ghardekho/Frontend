@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Profile | MakeMyFit</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="profile-page">
+    <div class="profile-card">
+
+        <h1 class="profile-title">Complete Your Profile</h1>
+        <p class="profile-subtitle">Help us personalize your nutrition plan</p>
+
+        <input type="text" id="fullName" class="input-field" placeholder="Full Name">
+
+        <div class="row">
+            <input type="number" id="age" class="input-field" placeholder="Age">
+            <input type="number" id="height" class="input-field" placeholder="Height (cm)">
+        </div>
+
+        <input type="number" id="weight" class="input-field" placeholder="Weight (kg)">
+
+        <div class="section-title">Gender</div>
+        <div class="option-group" id="genderGroup">
+            <button class="option-btn">Male</button>
+            <button class="option-btn">Female</button>
+            <button class="option-btn">Other</button>
+        </div>
+
+        <div class="section-title">Goal</div>
+        <div class="option-group" id="goalGroup">
+            <button class="option-btn">Weight Loss</button>
+            <button class="option-btn">Weight Gain</button>
+            <button class="option-btn">Muscle Gain</button>
+            <button class="option-btn">Maintenance</button>
+            <button class="option-btn">Fat Loss</button>
+        </div>
+
+        <div class="section-title">Food Preference</div>
+        <div class="option-group" id="foodGroup">
+            <button class="option-btn">Vegetarian</button>
+            <button class="option-btn">Non-Vegetarian</button>
+        </div>
+
+        <input type="text" id="allergy" class="input-field" placeholder="Allergy (if any)">
+
+        <button id="continueBtn" class="continue-btn">Continue</button>
+
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<script>
+    // Config Same Rakhi Hai
+    const firebaseConfig = {
+        apiKey: "AIzaSyCxQwy9tpijTtzglC9sad53gdppSDAut4E",
+        authDomain: "makemyfit-c0dbb.firebaseapp.com",
+        projectId: "makemyfit-c0dbb",
+        storageBucket: "makemyfit-c0dbb.firebasestorage.app",
+        messagingSenderId: "68506354768",
+        appId: "1:68506354768:web:2c22fbf2037d1cb537fd55"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore(); // Firestore Initialize kiya
+
+    // Button Selection UI Logic
+    function setupOptionGroup(groupId) {
+        const group = document.getElementById(groupId);
+        const buttons = group.querySelectorAll('.option-btn');
+        buttons.forEach(button => {
+            button.addEventListener('click', () => {
+                buttons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+            });
+        });
+    }
+    setupOptionGroup('genderGroup');
+    setupOptionGroup('goalGroup');
+    setupOptionGroup('foodGroup');
+
+    // Save Data to Firestore on Continue
+    document.getElementById("continueBtn").addEventListener("click", () => {
+        const user = auth.currentUser;
+        if (!user) {
+            alert("❌ User logged in nahi hai! Pehle login kijiye.");
+            window.location.href = "index.html";
+            return;
+        }
+
+        const fullName = document.getElementById("fullName").value.trim();
+        const age = parseInt(document.getElementById("age").value);
+        const height = parseFloat(document.getElementById("height").value);
+        const weight = parseFloat(document.getElementById("weight").value);
+        const allergy = document.getElementById("allergy").value.trim() || "None";
+
+        const selectedGender = document.querySelector("#genderGroup .option-btn.active");
+        const selectedGoal = document.querySelector("#goalGroup .option-btn.active");
+        const selectedFood = document.querySelector("#foodGroup .option-btn.active");
+
+        if (!fullName || !age || !height || !weight || !selectedGender || !selectedGoal || !selectedFood) {
+            alert("❌ Please fill all fields and options!");
+            return;
+        }
+
+        const btn = document.getElementById("continueBtn");
+        btn.disabled = true;
+        btn.innerHTML = "Saving Details...";
+
+        // Firestore mein User ki UID ke andar data save ho raha hai
+        db.collection("users").doc(user.uid).set({
+            name: fullName,
+            age: age,
+            height: height,
+            weight: weight,
+            gender: selectedGender.innerText,
+            goal: selectedGoal.innerText,
+            foodPreference: selectedFood.innerText,
+            allergy: allergy,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        })
+        .then(() => {
+            alert("💪 Details Saved Successfully!");
+            window.location.href = "dashboard.html";
+        })
+        .catch((error) => {
+            alert("❌ Storage Error: " + error.message);
+            btn.disabled = false;
+            btn.innerHTML = "Continue";
+        });
+    });
+</script>
+</body>
+</html>

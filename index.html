@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MakeMyFit - Firebase Auth</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* Ensuring video stays properly contained in the background layer */
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+            background-color: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="assets/gym-video.mp4" type="video/mp4">
+        <source src="gym-video.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+
+    <div class="overlay">
+        <div class="login-box">
+            <input type="email" id="email" class="input-field" placeholder="Enter Mail ID">
+            <input type="password" id="password" class="input-field" placeholder="Enter Password">
+
+            <button id="loginBtn" class="btn btn-primary">Login</button>
+
+            <p class="forgot-password">
+                <a href="#" id="forgotPassword">Forgot Password?</a>
+            </p>
+
+            <p class="signup-text">
+                Don't have an account? <a href="signup.html">Create Account</a>
+            </p>
+
+            <div class="social-login">
+                <button id="googleLogin" class="social-btn">
+                    <i class="fa-brands fa-google"></i>
+                    <span>Continue with Google</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyCxQwy9tpijTtzglC9sad53gdppSDAut4E",
+        authDomain: "makemyfit-c0dbb.firebaseapp.com",
+        projectId: "makemyfit-c0dbb",
+        storageBucket: "makemyfit-c0dbb.appspot.com",
+        messagingSenderId: "1032456789012",
+        appId: "1:1032456789012:web:abcdef1234567890"
+      };
+
+      // Initialize Firebase
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+
+      // DOM Elements
+      const emailInput = document.getElementById("email");
+      const passwordInput = document.getElementById("password");
+      const loginBtn = document.getElementById("loginBtn");
+      const googleLoginBtn = document.getElementById("googleLogin");
+      const forgotPasswordBtn = document.getElementById("forgotPassword");
+
+      // 1. EMAIL & PASSWORD LOGIN
+      if (loginBtn) {
+          loginBtn.addEventListener("click", () => {
+              const email = emailInput.value.trim();
+              const password = passwordInput.value;
+
+              if (!email || !password) {
+                  alert("❌ Please enter Email and Password.");
+                  return;
+              }
+
+              loginBtn.disabled = true;
+              loginBtn.innerHTML = "Please Wait...";
+
+              auth.signInWithEmailAndPassword(email, password)
+                  .then((userCredential) => {
+                      alert("✅ Login Successful!");
+                      window.location.href = "dashboard.html";
+                  })
+                  .catch((error) => {
+                      alert("❌ Error: " + error.message);
+                  })
+                  .finally(() => {
+                      loginBtn.disabled = false;
+                      loginBtn.innerHTML = "Login";
+                  });
+          });
+      }
+
+      // 2. GOOGLE OAUTH LOGIN
+      if (googleLoginBtn) {
+          googleLoginBtn.addEventListener("click", () => {
+              const provider = new firebase.auth.GoogleAuthProvider();
+              
+              auth.signInWithPopup(provider)
+                  .then((result) => {
+                      alert("✅ Google Login Successful!");
+                      window.location.href = "dashboard.html";
+                  })
+                  .catch((error) => {
+                      alert("❌ Google Login Failed: " + error.message);
+                  });
+          });
+      }
+
+      // 3. FORGOT PASSWORD
+      if (forgotPasswordBtn) {
+          forgotPasswordBtn.addEventListener("click", (e) => {
+              e.preventDefault();
+              const email = prompt("Enter your registered email:");
+              if (!email) return;
+
+              auth.sendPasswordResetEmail(email)
+                  .then(() => {
+                      alert("✅ Password reset email sent successfully!");
+                  })
+                  .catch((error) => {
+                      alert("❌ Error: " + error.message);
+                  });
+          });
+      }
+
+      // 4. GLOBAL AUTH LISTENER (Session Check)
+      auth.onAuthStateChanged((user) => {
+          if (user) {
+              console.log("Logged In User:", user.email);
+              if (window.location.pathname.includes("index.html") || window.location.pathname === "/") {
+                  window.location.href = "dashboard.html";
+              }
+          }
+      });
+    </script>
+</body>
+</html>

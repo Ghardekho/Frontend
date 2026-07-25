@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | MakeMyFit</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="assets/gym-video.mp4" type="video/mp4">
+    </video>
+
+    <div class="overlay">
+        <div class="login-box">
+            <h2>Create Account</h2>
+
+            <input type="email" id="signupEmail" class="input-field" placeholder="Enter Email">
+            <input type="password" id="signupPassword" class="input-field" placeholder="Create Password">
+            <input type="password" id="confirmPassword" class="input-field" placeholder="Confirm Password">
+
+            <button id="signupBtn" class="btn btn-primary">Create Account</button>
+
+            <div class="divider">OR</div>
+
+            <div class="social-login">
+                <button id="googleSignup" class="social-btn">
+                    <i class="fa-brands fa-google"></i>
+                    <span>Continue with Google</span>
+                </button>
+            </div>
+
+            <p class="signup-text">
+                Already have an account? <a href="index.html">Login</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <script>
+      // Teri Real Keys Configuration
+      const firebaseConfig = {
+        apiKey: "AIzaSyCxQwy9tpijTtzglC9sad53gdppSDAut4E",
+        authDomain: "makemyfit-c0dbb.firebaseapp.com",
+        projectId: "makemyfit-c0dbb",
+        storageBucket: "makemyfit-c0dbb.firebasestorage.app",
+        messagingSenderId: "68506354768",
+        appId: "1:68506354768:web:2c22fbf2037d1cb537fd55"
+      };
+
+      // Initialize Firebase
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+
+      // DOM Elements
+      const emailInput = document.getElementById("signupEmail");
+      const passwordInput = document.getElementById("signupPassword");
+      const confirmPasswordInput = document.getElementById("confirmPassword");
+      const signupBtn = document.getElementById("signupBtn");
+      const googleSignupBtn = document.getElementById("googleSignup");
+
+      // -------------------------------
+      // 1. FIREBASE EMAIL/PASSWORD SIGNUP
+      // -------------------------------
+      if (signupBtn) {
+          signupBtn.addEventListener("click", () => {
+              const email = emailInput.value.trim();
+              const password = passwordInput.value;
+              const confirmPassword = confirmPasswordInput.value;
+
+              // Validation checks
+              if (!email || !password || !confirmPassword) {
+                  alert("❌ Please fill in all fields.");
+                  return;
+              }
+
+              if (password !== confirmPassword) {
+                  alert("❌ Passwords do not match! Dono password same hone chahiye.");
+                  return;
+              }
+
+              if (password.length < 6) {
+                  alert("❌ Password must be at least 6 characters long.");
+                  return;
+              }
+
+              signupBtn.disabled = true;
+              signupBtn.innerHTML = "Creating Account...";
+
+              // Asali Firebase Signup Function
+              auth.createUserWithEmailAndPassword(email, password)
+                  .then((userCredential) => {
+                      alert("🎉 Account Created Successfully! Ab login kijiye.");
+                      
+                      // Logout flag clear karo aur login page par bhej do
+                      sessionStorage.removeItem("justLoggedOut");
+                      window.location.href = "index.html";
+                  })
+                  .catch((error) => {
+                      alert("❌ Signup Failed: " + error.message);
+                  })
+                  .finally(() => {
+                      signupBtn.disabled = false;
+                      signupBtn.innerHTML = "Create Account";
+                  });
+          });
+      }
+
+      // -------------------------------
+      // 2. GOOGLE OAUTH SIGNUP (Popup Method)
+      // -------------------------------
+      if (googleSignupBtn) {
+          googleSignupBtn.addEventListener("click", () => {
+              const provider = new firebase.auth.GoogleAuthProvider();
+              
+              // Logout flag clear karo
+              sessionStorage.removeItem("justLoggedOut");
+              
+              auth.signInWithPopup(provider)
+                  .then((result) => {
+                      alert("✅ Account Created & Logged In via Google!");
+                      
+                      // 🔥 Pehle yahan dashboard.html tha, ab isko profile.html kar diya hai
+                      window.location.href = "profile.html"; 
+                  })
+                  .catch((error) => {
+                      alert("❌ Google Signup Failed: " + error.message);
+                  });
+          });
+      }
+    </script>
+</body>
+</html>
